@@ -1,0 +1,21 @@
+{
+  "description": "Learned-workflow tables for N60, 'Take1 Piano' line, A4-based, read as A aeolian over Am7, triplet-8th grid (3 steps per beat, 12 per bar), 8-bar cycles and 8-bar (96-step) position tables. Same-start notes keep the best Am7 chord tone (A, C, E, then G). Source: F:\\Cubase Projects\\N60\\Take1 Piano.mid (448 bars, 67 bpm).",
+
+  "input_midi": "data/input/N60/Take1 Piano.mid",
+  "output_path": "data/tables/N60_piano_Aaeolian_8bar.json",
+
+  "root": "A",
+  "mode": "aeolian",
+  "chord": "Am7",
+  "base_pitch": 69,
+
+  "divisions_per_beat": 3,
+  "beats_per_bar": 4,
+  "bars_per_cycle": 8,
+  "input_quantization": "1/12",
+  "same_start": "chord_tone",
+
+  "period": 96,
+  "snap_priority": [0, 2, 4, 5],
+  "max_context": 3
+}

@@ -54,6 +54,7 @@ workflow, including the table-driven elaboration of section 6f).
 | Piece | Input | Key / chord | `base_pitch` | Tempo for output |
 |---|---|---|---|---|
 | N58 | `Piano (D).mid` (400 bars, saved at 93.191 bpm) | A aeolian / Am7 | 69 | **96 bpm** (Ken, 2026-11-26) |
+| N60 | `Take1 Piano.mid` (448 bars, 4/4 in triplet 8ths) | A aeolian / Am7 | 69 | **67 bpm** (Ken, 2026-11-28) |
 
 For other pieces, take the tempo from their latest configs, or ask. A `.dawproject`
 import overwrites the target project's tempo and time signature, so the config's

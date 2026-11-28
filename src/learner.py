@@ -68,10 +68,17 @@ def load_analysis_config(path):
     # Runs of at least this many bars with no note sounding are left out of the onset
     # table (T1), so long silences do not lower p_start. 0 = keep every bar.
     cfg.setdefault("skip_silent_bars", 2)
+    # Which of several notes starting on the same grid line is kept (cleaning step 3):
+    # "longest" (ties to the higher pitch), or "chord_tone": the note highest in
+    # chord-tone rank (root, third, fifth, then sixth or seventh, then non-chord
+    # tones), ties broken as for "longest" (Ken, 2026-11-28, for N60).
+    cfg.setdefault("same_start", "longest")
 
     for k in ("divisions_per_beat", "beats_per_bar", "bars_per_cycle", "period", "max_context"):
         if isinstance(cfg[k], bool) or not isinstance(cfg[k], int) or cfg[k] < 1:
             fail(f"{k} must be a positive int (got {cfg[k]!r})")
+    if cfg["same_start"] not in ("longest", "chord_tone"):
+        fail(f"same_start must be 'longest' or 'chord_tone' (got {cfg['same_start']!r})")
     v = cfg["skip_silent_bars"]
     if isinstance(v, bool) or not isinstance(v, int) or v < 0:
         fail(f"skip_silent_bars must be a non-negative int (got {v!r})")
@@ -149,8 +156,12 @@ def read_midi_notes(path):
     return notes, info
 
 
-def clean_notes(raw_notes, ticks_per_step, quant_steps):
-    """Section 2 cleaning. Returns notes as (start, end, pitch, velocity) in grid steps, and a report."""
+SAME_START_ROLE_RANK = {"root": 0, "third": 1, "fifth": 2, "sixth": 3, "seventh": 3}
+
+
+def clean_notes(raw_notes, ticks_per_step, quant_steps, same_start="longest", chord=None):
+    """Section 2 cleaning. Returns notes as (start, end, pitch, velocity) in grid steps, and a report.
+    same_start: "longest" or "chord_tone" (needs chord, e.g. "Am7"); see load_analysis_config."""
     q_ticks = ticks_per_step * quant_steps
 
     def snap(tick):  # nearest quantization line, halves round up
@@ -165,11 +176,22 @@ def clean_notes(raw_notes, ticks_per_step, quant_steps):
     notes = [n for n in snapped if n[1] > n[0]]
     report["dropped_zero_length"] = len(snapped) - len(notes)
 
-    # 3. same-start notes: keep the longest, ties to the higher pitch
+    # 3. same-start notes: keep the longest, ties to the higher pitch; or, with
+    #    "chord_tone", the best-ranked chord tone first (lower rank wins)
+    if same_start == "chord_tone":
+        from chords import parse_chord   # here, not at the top: chords imports learner
+        roles = parse_chord(chord)
+        def keep_key(n):
+            role = roles.get(n[2] % 12)
+            rank = SAME_START_ROLE_RANK[role] if role else len(set(SAME_START_ROLE_RANK.values()))
+            return (-rank, n[1] - n[0], n[2])
+    else:
+        def keep_key(n):
+            return (n[1] - n[0], n[2])
     by_start = defaultdict(list)
     for n in notes:
         by_start[n[0]].append(n)
-    notes = [max(group, key=lambda n: (n[1] - n[0], n[2])) for group in by_start.values()]
+    notes = [max(group, key=keep_key) for group in by_start.values()]
     report["dropped_same_start"] = sum(len(g) - 1 for g in by_start.values())
 
     # 4. overlaps: the earlier note ends where the next one starts
@@ -286,7 +308,8 @@ def analyze(cfg):
         raise ValueError(f"MIDI resolution {info['ticks_per_beat']} ticks per beat is not "
                          f"divisible by divisions_per_beat {cfg['divisions_per_beat']}")
     ticks_per_step = info["ticks_per_beat"] // cfg["divisions_per_beat"]
-    notes, report = clean_notes(raw, ticks_per_step, cfg["quant_steps"])
+    notes, report = clean_notes(raw, ticks_per_step, cfg["quant_steps"],
+                                 cfg["same_start"], cfg["chord"])
 
     scale, d = cfg["scale_semitones"], len(cfg["scale_semitones"])
     converted = [pitch_to_step(p, cfg["base_pitch"], scale, cfg["snap_priority"])

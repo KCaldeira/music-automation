@@ -88,7 +88,7 @@ def main():
           f"{cfg['tempo']} bpm, seed {cfg['seed']}, {ending}")
     if cfg["final_note"]:
         fn = cfg["final_note"]
-        print(f"Final   last note fixed at bar {fn['bar']}, 16th {fn['step']}, held {fn['length']} grid steps")
+        print(f"Final   last note fixed at bar {fn['bar']}, grid step {fn['step']}, held {fn['length']} grid steps")
     walk = cfg["form_bars"] is None
     per_cycle = cfg["rhythm_seed_by"] != "track" or cfg["evolve"]
     print(f"Seeds   rhythm by {cfg['rhythm_seed_by'].replace('_', ' and ')}, "
@@ -176,7 +176,7 @@ def main_elaborate(args):
     if cfg["final_note"]:
         fn = cfg["final_note"]
         what = "frozen" if cfg["final_note_pitch"] == "fixed" else "rhythm-frozen (pitch evolves)"
-        print(f"Final   {what} last note at bar {fn['bar']}, 16th {fn['step']}, held {fn['length']} grid steps")
+        print(f"Final   {what} last note at bar {fn['bar']}, grid step {fn['step']}, held {fn['length']} grid steps")
     marks = [0, 0.25, 0.5, 0.75, 1]
     print("Notes per cycle along each track (at " + ", ".join(f"{m:.0%}" for m in marks)
           + " of the track), then the rhythm of its busiest cycle (x = start, - = held, . = rest):")

@@ -47,6 +47,7 @@ The workflow is two separate programs joined by a **tables file**:
 | `period` | `16` (one bar) | analyze | Length, in grid steps, of the position tables. `16` pools all bars; `64` keeps the four bars of a cycle apart but needs four times the data. |
 | `snap_priority` | `[0,2,4,5]` (root, 3rd, 5th, 6th) | analyze | Scale-degree order used to snap chromatic notes. |
 | `skip_silent_bars` | `2` | analyze | Runs of at least this many bars with no note sounding are left out of T1. `0` keeps every bar. |
+| `same_start` | `"longest"` | analyze | Which same-start note cleaning keeps: `"longest"` (ties to the higher), or `"chord_tone"` (root, third, fifth, sixth/seventh of `chord`, then the rest; ties as `"longest"`). Section 2. |
 | `form` | `"AB AB AA BC"` | generate | Cycle layout in half-bars (section 5). |
 | `num_cycles` (N) | e.g. `64` | generate | Cycles per track. |
 | `num_tracks` (M) | e.g. `8` | generate | Parallel tracks. |
@@ -72,7 +73,12 @@ The workflow is two separate programs joined by a **tables file**:
       cut short another note.
    3. **Same-start notes:** when two or more notes start on the same line, keep only the
       **longest** (by quantized length) and delete the others. If two are equally long,
-      keep the higher one.
+      keep the higher one. With `same_start: "chord_tone"` (Ken, 2026-11-28, for N60's
+      piano take, which has 57 same-start pairs), keep instead the note that ranks
+      highest as a tone of the config's `chord`: root, then third, then fifth, then
+      sixth or seventh, then non-chord tones. For Am7 that is A, C, E, G, then the rest.
+      Only notes of equal rank fall back to longest, then higher. The default
+      `"longest"` reproduces the earlier runs.
    4. **Resolve overlaps:** sort notes by quantized start. If a note is still sounding
       when the next one starts, the earlier note **ends at the later note's quantized
       start**.
@@ -739,6 +745,20 @@ its first exactly. The peak equals the middle of the non-mirrored tracks above (
 20.7 and 32.0 notes for 1, 2, 4 and 8 bars), because the first 160 bars of cycles are the
 same, so the 8-bar tracks peak at about three quarters of the input's density; 8 edits
 per cycle would raise that.
+
+**N60 runs: triplets, 208 bars, mirrored** (Ken, 2026-11-28). Input `Take1 Piano.mid`
+(448 bars, 67 bpm, 4/4); every onset is on a triplet 8th, so the analysis grid is
+`divisions_per_beat: 3` (12 steps per bar), `input_quantization: "1/12"`. The take has
+57 same-start pairs, cleaned with `same_start: "chord_tone"` (section 2). It hardly
+rests: p_start is 0.94–1.00 at every position, so elaboration fills towards an unbroken
+triplet stream. Configs `config/learned/N60_analyze_piano_Aaeolian_{1,2,4,8}bar.json` and
+`N60_elaborate_piano_Aaeolian_{1,2,4,8}bar_mirror.json`: 16 tracks × 208 bars, 1, 1, 2, 4
+edits per cycle, seed 60. 208 bars is 26 8-bar cycles, so the 8-bar centre cycle plays
+twice, as in N58 (Ken chose this over 25 or 27 cycles without the repeat). Final notes
+are N58's moved to the triplet grid: 1 bar, the last triplet of beat 4 (1 step); 2 bars,
+beat 4 of bar 2 (3 steps); 4 bars, beat 3 of bar 4 (6 steps); 8 bars, beat 1 of bar 8
+(12 steps). Peak notes per cycle about 10, 17, 28 and 35. The four outputs are merged
+into `N60_elaborate_piano_Aaeolian_1-2-4-8bar_mirror_s60_merged.dawproject` (64 tracks).
 
 ---
 
