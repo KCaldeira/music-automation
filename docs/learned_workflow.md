@@ -737,9 +737,11 @@ because the pitch of cycle 0 has its own random stream.
 **Mirrored tracks: `reverse_cycle_order: "mirror"`** (Ken, 2026-11-26). Half the
 track's cycles are generated (one held note → busy) and played forward, then the same
 cycles are played in reverse, so a track goes sparse → full → sparse and starts and ends
-on its drawn pitch. The busiest cycle plays twice in a row at the middle. `num_bars`
-(or `num_cycles`) is still the whole track, so it must be a multiple of twice the cycle
-length (`num_cycles` even). Configs: `..._{1bar,2bar,4bar_2edits,8bar_4edits}_mirror.json`
+on its drawn pitch. `num_bars` (or `num_cycles`) is still the whole track, so `num_bars`
+must be a whole number of cycles. With an even number of cycles the busiest cycle plays
+twice in a row at the middle. With an odd number (allowed since Ken, 2026-11-30; before
+that it was an error) it plays once: (`num_cycles` + 1) / 2 cycles are generated and all
+but the last are played back in reverse. Configs: `..._{1bar,2bar,4bar_2edits,8bar_4edits}_mirror.json`
 (320 bars, 1, 1, 2, 4 edits per cycle). Every track's second half was checked to mirror
 its first exactly. The peak equals the middle of the non-mirrored tracks above (6.6, 11.7,
 20.7 and 32.0 notes for 1, 2, 4 and 8 bars), because the first 160 bars of cycles are the
@@ -759,6 +761,13 @@ are N58's moved to the triplet grid: 1 bar, the last triplet of beat 4 (1 step);
 beat 4 of bar 2 (3 steps); 4 bars, beat 3 of bar 4 (6 steps); 8 bars, beat 1 of bar 8
 (12 steps). Peak notes per cycle about 10, 17, 28 and 35. The four outputs are merged
 into `N60_elaborate_piano_Aaeolian_1-2-4-8bar_mirror_s60_merged.dawproject` (64 tracks).
+
+**N60 runs at 296 bars and 96 bpm** (Ken, 2026-11-30). The same four configs with
+`num_bars: 296` and `tempo: 96`: `N60_elaborate_piano_Aaeolian_{1,2,4,8}bar_mirror_296bars_96bpm.json`.
+296 bars is 37 8-bar cycles, an odd number, so the 8-bar tracks play the centre cycle
+once (19 cycles forward, 18 back); the 1-, 2- and 4-bar ones (296, 148, 74 cycles) play
+it twice. The 8-bar tracks peak at about 44 notes per cycle. The merged file is
+`N60_elaborate_piano_Aaeolian_1-2-4-8bar_mirror_296bars_96bpm_s60_merged.dawproject` (64 tracks).
 
 ---
 
