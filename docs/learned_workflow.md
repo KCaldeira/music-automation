@@ -769,6 +769,12 @@ once (19 cycles forward, 18 back); the 1-, 2- and 4-bar ones (296, 148, 74 cycle
 it twice. The 8-bar tracks peak at about 44 notes per cycle. The merged file is
 `N60_elaborate_piano_Aaeolian_1-2-4-8bar_mirror_296bars_96bpm_s60_merged.dawproject` (64 tracks).
 
+**N60 runs at 256 bars and 82 bpm** (Ken, 2026-11-30). The same four configs with
+`num_bars: 256` and `tempo: 82`: `N60_elaborate_piano_Aaeolian_{1,2,4,8}bar_mirror_256bars_82bpm.json`.
+256, 128, 64 and 32 cycles are all even, so every track plays its centre cycle twice. The
+merged file is `N60_elaborate_piano_Aaeolian_1-2-4-8bar_mirror_256bars_82bpm_s60_merged.dawproject`
+(64 tracks).
+
 ---
 
 ## 7. Random seeds
