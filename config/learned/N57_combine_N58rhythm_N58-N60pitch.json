@@ -1,0 +1,16 @@
+{
+  "description": "N57 tables: rhythm (onsets, lengths, position table, velocities) from the N58 'Piano (D)' tables (4/4, 16th grid); pitch transitions the mean of N58's and N60's ('Take1 Piano'), each rescaled to the same note count so the two pieces count equally (Ken, 2026-12-04).",
+
+  "transition_sources": [
+    {"tables": "data/tables/N58_piano_Aaeolian_4bar.json", "weight": 1},
+    {"tables": "data/tables/N60_piano_Aaeolian_4bar.json", "weight": 1}
+  ],
+  "rescale": "equal_totals",
+
+  "outputs": [
+    {"base": "data/tables/N58_piano_Aaeolian_1bar.json", "output_path": "data/tables/N57_N58rhythm_N58-N60pitch_Aaeolian_1bar.json"},
+    {"base": "data/tables/N58_piano_Aaeolian_2bar.json", "output_path": "data/tables/N57_N58rhythm_N58-N60pitch_Aaeolian_2bar.json"},
+    {"base": "data/tables/N58_piano_Aaeolian_4bar.json", "output_path": "data/tables/N57_N58rhythm_N58-N60pitch_Aaeolian_4bar.json"},
+    {"base": "data/tables/N58_piano_Aaeolian_8bar.json", "output_path": "data/tables/N57_N58rhythm_N58-N60pitch_Aaeolian_8bar.json"}
+  ]
+}

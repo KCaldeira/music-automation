@@ -1,0 +1,34 @@
+{
+  "description": "N57 piano lines by elaboration (docs/learned_workflow.md section 6f), driven by the N57 2-bar tables (A aeolian over Am7): rhythm from N58's 'Piano (D)', pitch transitions the mean of N58's and N60's. Each track starts from one held pitch, drawn per track from the input's pitches at the final note's position, plus a last note of the same pitch on beat 4 of bar 2, held 1 beat, whose rhythm is frozen but whose pitch evolves; each cycle adds one edit (split, join, new note, re-pitch, note to rest). Mirrored: 50 cycles (100 bars) forward, one held note -> busy, then the same cycles reversed (the centre cycle is heard twice), so the tracks start and end on a chord. 16 tracks x 200 bars at 100 bpm; seed 572, its own per cycle length so the four lengths do not share random numbers; otherwise as the N58 mirror runs of 2026-11-26 (Ken, 2026-12-04).",
+
+  "method": "elaborate",
+  "tables": "data/tables/N57_N58rhythm_N58-N60pitch_Aaeolian_2bar.json",
+  "output_dir": "/mnt/f/Cubase Projects/N57",
+
+  "num_bars": 200,
+  "num_tracks": 16,
+  "seed": 572,
+  "tempo": 100,
+
+  "changes_per_cycle": 1,
+  "edit_rules": "input_states",
+  "change_weight": "uniform",
+  "reverse_cycle_order": "mirror",
+  "final_note": {"bar": 2, "step": 13, "length": 4},
+  "final_note_pitch": "evolve",
+  "initial_pitch": "final_position",
+  "change_exponent": 1,
+  "rest_exponent": 2,
+  "new_note_length": "lengths",
+
+  "max_context": 3,
+  "min_context_count": 3,
+  "min_position_count": 3,
+  "transition_exponent": 0.5,
+  "position_exponent": 0.5,
+
+  "velocity": "tables",
+  "min_velocity_count": 3,
+  "track_name_prefix": "N57 elab",
+  "write_mid": false
+}

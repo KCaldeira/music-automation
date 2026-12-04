@@ -775,6 +775,53 @@ it twice. The 8-bar tracks peak at about 44 notes per cycle. The merged file is
 merged file is `N60_elaborate_piano_Aaeolian_1-2-4-8bar_mirror_256bars_82bpm_s60_merged.dawproject`
 (64 tracks).
 
+### 6g. Combining the pitch transitions of two pieces (Ken, 2026-12-04)
+
+`scripts/combine_tables.py CONFIG` writes a tables file that keeps one piece's rhythm and
+mixes the pitch transitions of several. Each output is a copy of a **base** tables file
+(its `onsets`, `lengths`, `position_pitch` and velocities) whose `transitions` are replaced
+by a weighted sum of the `transition_sources`' transitions. This works across grids
+because transitions are counted in scale steps from `base_pitch`, with no positions; the
+sources and the base must share `root`, `scale_semitones` and `base_pitch` (checked).
+The position table stays the base's, since it is tied to the base's grid.
+
+`rescale: "equal_totals"` (the one used so far) scales each source to the mean of the
+sources' note counts before weighting, so with weights of 1 each piece counts equally
+however long it is, and the result is the mean of the two pieces. `"none"` adds the raw
+counts times the weights, so a longer piece counts for more. A third choice, averaging
+each context's normalized row, was not taken: it would give a context heard once in one
+piece the same say as one heard a hundred times in the other. The weights are no longer
+integers (two decimals), and the header records `rhythm_from`, `transitions_from`,
+`transitions_factors` and `transitions_rescale`.
+
+**N57: N58's rhythm, the mean of N58's and N60's pitch** (Ken, 2026-12-04). Config
+`config/learned/N57_combine_N58rhythm_N58-N60pitch.json` writes
+`data/tables/N57_N58rhythm_N58-N60pitch_Aaeolian_{1,2,4,8}bar.json`, with rhythm from
+N58's tables of each cycle length (4/4, 16th grid). N58 has 2086 notes and N60 4404, so
+their counts are multiplied by 0.778 and 0.368 (1622.5 each). Degree shares of the
+transitions (A, C, D, E, G): N58 21, 27, 15, 26, 9%; N60 48, 13, 9, 16, 13%; combined
+35, 20, 12, 21, 11%. The combined steps run -14..14 (N60's range; N58's is -8..11).
+Generation configs
+`N57_elaborate_N58rhythm_N58-N60pitch_{1bar,2bar,4bar_2edits,8bar_4edits}_mirror_200bars_100bpm.json`
+are the N58 mirror configs with these tables, 200 bars and 100 bpm. Each cycle length
+has its own seed, 571, 572, 574 and 578 (a first run with seed 57 for all four gave
+the 2- and 4-bar tracks nearly the same starting pitches). 200, 100 and
+50 cycles are even (centre cycle twice); the 8-bar tracks have 25, so 13 cycles are
+generated and the centre plays once. The merged file is
+`N57_elaborate_N58rhythm_N58-N60pitch_1-2-4-8bar_mirror_200bars_100bpm_s571-578_merged.dawproject`
+(64 tracks), in `F:\Cubase Projects\N57`.
+
+**N57 rhythm walk, one rhythm per track** (Ken, 2026-12-04). The N58 generate configs of
+section 5 (`form: "walk"`, `final_note`, `end_note: "sampled"`, rhythm seed by track,
+melody seed by cycle) with the N57 tables, 200 bars and 100 bpm:
+`config/learned/N57_generate_N58rhythm_N58-N60pitch_{1,2,4,8}bar_200bars_100bpm.json`
+(200, 100, 50 and 25 cycles, not mirrored). A first run used seed 57 for all four, and
+track m then began with the same rhythm at every cycle length (the rhythm stream is keyed
+by seed and track only, and the tables of different cycle lengths start alike). So each
+length has its own seed: 571, 572, 574 and 578. Mean notes per cycle 6.2, 11.8, 20.5
+and 39.4 (input: 5.2, 10.4, 20.9, 41.7). The merged file is
+`N57_generate_N58rhythm_N58-N60pitch_1-2-4-8bar_200bars_100bpm_s571-578_merged.dawproject`.
+
 ---
 
 ## 7. Random seeds
@@ -851,6 +898,7 @@ the full writer, a small file with one track and a few notes should be tested wi
 | `scripts/generate_learned.py` | `generate`: config + tables → `.dawproject` (+ `.mid`), prints a report | done |
 | `src/learned_generator.py` | Tables check, rhythm walk, form, backward fill | done |
 | `src/learned_elaborator.py` | Elaboration method (section 6f); `generate_learned.py` uses it when the config has `"method": "elaborate"` | done |
+| `scripts/combine_tables.py` | Tables of one piece's rhythm with the pitch transitions of several (section 6g) | done |
 | `src/dawproject_writer.py` | Note-clip DAWproject writer, schema-checked against `schema/dawproject/Project.xsd` | done; Cubase import not yet tested |
 | `config/learned/` | `N59_analyze_transposed_Aaeolian.json`, `N59_generate_Aaeolian.json` | |
 

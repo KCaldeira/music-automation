@@ -1,0 +1,27 @@
+{
+  "description": "N57 piano lines from the N57 2-bar tables (A aeolian over Am7: rhythm from N58's 'Piano (D)', pitch transitions the mean of N58's and N60's). The rhythm is walked over the whole 2-bar cycle (no half-bar form) up to a fixed last note on beat 4 of bar 2, held a quarter; that note's pitch is drawn from the tables. Rhythm seed by track (one rhythm per track), melody seed by cycle (shared by all tracks). 16 tracks x 100 cycles = 200 bars at 100 bpm. No chord shifting or filtering. Seed 572, its own per cycle length, so the 1-, 2-, 4- and 8-bar tracks do not share rhythm random numbers. Otherwise as N58_generate_piano_Aaeolian_2bar (Ken, 2026-12-04).",
+
+  "tables": "data/tables/N57_N58rhythm_N58-N60pitch_Aaeolian_2bar.json",
+  "output_dir": "/mnt/f/Cubase Projects/N57",
+
+  "form": "walk",
+  "final_note": {"bar": 2, "step": 13, "length": 4},
+  "end_note": "sampled",
+  "num_cycles": 100,
+  "num_tracks": 16,
+  "seed": 572,
+  "rhythm_seed_by": "track",
+  "melody_seed_by": "cycle",
+  "tempo": 100,
+
+  "max_context": 3,
+  "min_context_count": 3,
+  "min_position_count": 3,
+  "transition_exponent": 0.5,
+  "position_exponent": 0.5,
+
+  "velocity": "tables",
+  "min_velocity_count": 3,
+  "track_name_prefix": "N57 pno",
+  "write_mid": false
+}

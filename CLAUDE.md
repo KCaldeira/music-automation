@@ -48,12 +48,17 @@ workflow, including the table-driven elaboration of section 6f).
 - **Merging for one import:** `scripts/merge_dawproject.py OUT IN1 IN2 …` puts the
   tracks of several `.dawproject` files into one, with each track name prefixed by
   its file's cycle length (e.g. `4bar t7`).
+- **Ken wants only the merged 1-2-4-8 bar file** (Ken, 2026-12-04). When a run is made
+  at all four cycle lengths, generate the four, merge them, then delete the four
+  single-length files: they are working files. Name the merged file
+  `<config stem with 1-2-4-8bar>_s<seed(s)>_merged.dawproject`.
 
 ## Pieces
 
 | Piece | Input | Key / chord | `base_pitch` | Tempo for output |
 |---|---|---|---|---|
 | N58 | `Piano (D).mid` (400 bars, saved at 93.191 bpm) | A aeolian / Am7 | 69 | **96 bpm** (Ken, 2026-11-26) |
+| N57 | none: N58's rhythm tables, pitch transitions the mean of N58's and N60's (`scripts/combine_tables.py`) | A aeolian / Am7 | 69 | **100 bpm** (Ken, 2026-12-04) |
 | N60 | `Take1 Piano.mid` (448 bars, 4/4 in triplet 8ths, saved at 67 bpm) | A aeolian / Am7 | 69 | **82 bpm** (Ken, 2026-11-30; 96 bpm earlier that day, 67 bpm before) |
 
 For other pieces, take the tempo from their latest configs, or ask. A `.dawproject`
